@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.testmondata
+.coverage*
+__marimo__/
+dist/
+build/
+site/
+.cache/
+*.egg-info/
+src/seqview/_version.py
+.DS_Store

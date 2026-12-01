@@ -1,0 +1,84 @@
+[project]
+site_name = "seqview Docs"
+site_description = "Interactive MSA viewer for marimo (AnyWidget) and the terminal"
+site_url = "https://tomdstanton.github.io/seqview"
+site_author = "Tom Stanton"
+repo_url = "https://github.com/tomdstanton/seqview"
+repo_name = "tomdstanton/seqview"
+edit_uri = "edit/main/docs/"
+copyright = """
+Copyright &copy; 2026 <a href="https://tomdstanton.com" target="_blank">Tom Stanton</a>
+"""
+docs_dir = "docs"
+site_dir = "site"
+watch = ["src"]
+nav = [
+    { Home = "index.md" },
+    { "CLI Usage" = "cli.md" },
+    { "API Reference" = [
+        "reference/index.md",
+        "reference/widget.md",
+        "reference/html.md",
+        "reference/parser.md",
+        "reference/cli.md",
+    ] },
+    { Development = [
+        "changelog.md",
+        "contributing.md",
+        "conduct.md",
+    ] },
+]
+plugins = [
+    "search",
+    { mkdocstrings = { handlers = { python = { paths = ["src"], inventories = ["https://docs.python.org/3/objects.inv"], options = { docstring_style = "google", docstring_section_style = "list", relative_crossrefs = true, scoped_crossrefs = true, signature_crossrefs = true, unwrap_annotated = true, filters = "public", inherited_members = false, summary = true, heading_level = 2, parameter_headings = true, type_parameter_headings = true, show_root_heading = false, show_root_full_path = false, show_symbol_type_heading = true, show_symbol_type_toc = true, line_length = 88, merge_init_into_class = true, separate_signature = true, show_signature_annotations = true, show_signature_type_parameters = true, show_bases = false, docstring_options = { ignore_init_summary = true } } } } } },
+]
+
+[project.theme]
+name = "material"
+language = "en"
+icon.repo = "fontawesome/brands/github"
+icon.logo = "lucide/align-justify"
+palette = [
+    { media = "(prefers-color-scheme)", toggle = { icon = "lucide/sun-moon", name = "Switch to light mode" } },
+    { media = "(prefers-color-scheme: light)", scheme = "default", toggle = { icon = "lucide/sun", name = "Switch to dark mode" }, primary = "teal", accent = "teal" },
+    { media = "(prefers-color-scheme: dark)", scheme = "slate", toggle = { icon = "lucide/moon", name = "Switch to system preference" }, primary = "teal", accent = "teal" },
+]
+features = [
+    "content.action.edit",
+    "content.code.copy",
+    "content.code.select",
+    "header.autohide",
+    "navigation.top",
+    "navigation.footer",
+    "navigation.tabs",
+    "navigation.tabs.sticky",
+    "navigation.tracking",
+    "navigation.instant",
+    "navigation.instant.progress",
+    "navigation.path",
+    "search.suggest",
+    "search.highlight",
+    "search.share",
+    "toc.follow",
+]
+
+[project.extra]
+social = [
+    { icon = "fontawesome/brands/github", link = "https://github.com/tomdstanton/seqview" },
+    { icon = "simple/pypi", link = "https://pypi.org/project/seqview" },
+]
+generator = false
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+footnotes = {}
+md_in_html = {}
+toc = { permalink = true, title = "On this page" }
+
+"pymdownx.details" = {}
+"pymdownx.highlight" = { anchor_linenums = true, use_pygments = true, linenums = true, auto_title = true }
+"pymdownx.inlinehilite" = {}
+"pymdownx.snippets" = { base_path = ["."] }
+"pymdownx.superfences" = { custom_fences = [ { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" } ] }
+"pymdownx.tabbed" = { alternate_style = true }
