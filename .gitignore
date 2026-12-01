@@ -11,5 +11,5 @@ build/
 site/
 .cache/
 *.egg-info/
-src/seqview/_version.py
+src/alnview/_version.py
 .DS_Store

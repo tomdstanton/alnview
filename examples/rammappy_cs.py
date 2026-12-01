@@ -7,15 +7,15 @@ with app.setup:
     import marimo as mo
     import rammappy
 
-    from seqview import MSAWidget
+    from alnview import MSAWidget
 
 
 @app.cell(hide_code=True)
 def _():
     mo.md(r"""
-    # Zero-Polars `rammappy` `cs_long` $\rightarrow$ `seqview` MSA
+    # Zero-Polars `rammappy` `cs_long` $\rightarrow$ `alnview` MSA
 
-    `seqview.MSAWidget` duck-types `rammappy.MappingBatch` (and `MappingIterator` / `PairedMappingBatch`) directly — reconstructing both the nucleotide and translated amino-acid MSAs straight from `cs_long=True` byte tags with **no Polars DataFrame or intermediate PAF file**.
+    `alnview.MSAWidget` duck-types `rammappy.MappingBatch` (and `MappingIterator` / `PairedMappingBatch`) directly — reconstructing both the nucleotide and translated amino-acid MSAs straight from `cs_long=True` byte tags with **no Polars DataFrame or intermediate PAF file**.
     """)
     return
 

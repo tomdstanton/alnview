@@ -1,12 +1,12 @@
-# Contributing to `seqview`
+# Contributing to `alnview`
 
-Contributions, bug reports, and feature suggestions are welcome at <https://github.com/tomdstanton/seqview/issues>.
+Contributions, bug reports, and feature suggestions are welcome at <https://github.com/tomdstanton/alnview/issues>.
 
 ## Local Development Setup
 
 ```bash
-git clone https://github.com/tomdstanton/seqview.git
-cd seqview
+git clone https://github.com/tomdstanton/alnview.git
+cd alnview
 uv sync --dev
 uv run prek install
 ```

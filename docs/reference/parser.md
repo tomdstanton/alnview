@@ -1,3 +1,3 @@
-# Sequence & PAF Parsers (`seqview.parser`)
+# Sequence & PAF Parsers (`alnview.parser`)
 
-::: seqview.parser
+::: alnview.parser

@@ -1,10 +1,10 @@
 [project]
-site_name = "seqview Docs"
+site_name = "alnview Docs"
 site_description = "Interactive MSA viewer for marimo (AnyWidget) and the terminal"
-site_url = "https://tomdstanton.github.io/seqview"
+site_url = "https://tomdstanton.github.io/alnview"
 site_author = "Tom Stanton"
-repo_url = "https://github.com/tomdstanton/seqview"
-repo_name = "tomdstanton/seqview"
+repo_url = "https://github.com/tomdstanton/alnview"
+repo_name = "tomdstanton/alnview"
 edit_uri = "edit/main/docs/"
 copyright = """
 Copyright &copy; 2026 <a href="https://tomdstanton.com" target="_blank">Tom Stanton</a>
@@ -64,8 +64,8 @@ features = [
 
 [project.extra]
 social = [
-    { icon = "fontawesome/brands/github", link = "https://github.com/tomdstanton/seqview" },
-    { icon = "simple/pypi", link = "https://pypi.org/project/seqview" },
+    { icon = "fontawesome/brands/github", link = "https://github.com/tomdstanton/alnview" },
+    { icon = "simple/pypi", link = "https://pypi.org/project/alnview" },
 ]
 generator = false
 

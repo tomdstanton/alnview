@@ -9,23 +9,23 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import cast
 
-from seqview.html import render_msa
-from seqview.parser import GeneticCode
+from alnview.html import render_msa
+from alnview.parser import GeneticCode
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Construct the `seqview` command-line argument parser.
+    """Construct the `alnview` command-line argument parser.
 
     Returns:
         argparse.ArgumentParser: Configured CLI parser instance.
     """
     try:
-        pkg_ver = version("seqview")
+        pkg_ver = version("alnview")
     except PackageNotFoundError:
         pkg_ver = "0.1.0"
 
     parser = argparse.ArgumentParser(
-        prog="seqview",
+        prog="alnview",
         description="Render an interactive Multiple Sequence Alignment to HTML or open it in your browser.",
     )
     parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {pkg_ver}")
@@ -100,7 +100,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    """Execute the `seqview` console-script entry point.
+    """Execute the `alnview` console-script entry point.
 
     Args:
         argv: Optional list of CLI tokens (defaults to `sys.argv[1:]`).
@@ -122,7 +122,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             standalone=True,
         )
     except (FileNotFoundError, ValueError) as exc:
-        parser.exit(status=1, message=f"seqview: error: {exc}\n")
+        parser.exit(status=1, message=f"alnview: error: {exc}\n")
 
     if args.output is not None and str(args.output) == "-":
         sys.stdout.write(html_doc)
@@ -138,7 +138,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         with tempfile.NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
-            prefix=f"seqview-{stem}-",
+            prefix=f"alnview-{stem}-",
             suffix=".html",
             delete=False,
         ) as tmp:

@@ -1,3 +1,3 @@
-# seqview
+# alnview
 
-::: seqview
+::: alnview

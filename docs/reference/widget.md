@@ -1,3 +1,3 @@
-# Widget (`seqview.widget`)
+# Widget (`alnview.widget`)
 
-::: seqview.widget
+::: alnview.widget

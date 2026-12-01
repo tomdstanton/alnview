@@ -71,7 +71,7 @@ jobs:
       id-token: write
     environment:
       name: pypi
-      url: https://pypi.org/p/seqview
+      url: https://pypi.org/p/alnview
     steps:
       - uses: actions/checkout@v4
 

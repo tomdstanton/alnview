@@ -1,3 +1,3 @@
-# CLI (`seqview.cli`)
+# CLI (`alnview.cli`)
 
-::: seqview.cli
+::: alnview.cli

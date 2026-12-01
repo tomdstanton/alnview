@@ -1,3 +1,3 @@
-# HTML Export (`seqview.html`)
+# HTML Export (`alnview.html`)
 
-::: seqview.html
+::: alnview.html

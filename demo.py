@@ -6,13 +6,13 @@ app = marimo.App(width="medium")
 with app.setup:
     import marimo as mo
 
-    from seqview import MSAWidget
+    from alnview import MSAWidget
 
 
 @app.cell(hide_code=True)
 def _():
     mo.md(r"""
-    # `seqview` — Interactive MSA AnyWidget Demo
+    # `alnview` — Interactive MSA AnyWidget Demo
 
     Click rows (`Cmd`/`Shift` for multi-select), drag across the **Position / Conservation** header to brush a column range, switch the reference or color palette, or toggle **AA / NT** and **Diff (`·`) / Full**.
     """)

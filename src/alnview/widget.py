@@ -7,7 +7,7 @@ from typing import Any, Literal
 import anywidget
 import traitlets
 
-from seqview.parser import VALID_MOLECULES, VALID_PALETTES, AlignmentData, GeneticCode, load_alignment
+from alnview.parser import VALID_MOLECULES, VALID_PALETTES, AlignmentData, GeneticCode, load_alignment
 
 
 class MSAWidget(anywidget.AnyWidget):

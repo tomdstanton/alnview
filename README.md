@@ -1,6 +1,6 @@
-# `seqview`
+# `alnview`
 
-Interactive Multiple Sequence Alignment (MSA) viewer powered by a single vanilla JS + CSS core for **marimo / Jupyter (`AnyWidget`)** and **standalone browser HTML (`seqview` CLI)**.
+Interactive Multiple Sequence Alignment (MSA) viewer powered by a single vanilla JS + CSS core for **marimo / Jupyter (`AnyWidget`)** and **standalone browser HTML (`alnview` CLI)**.
 
 ## Highlights
 
@@ -19,7 +19,7 @@ Interactive Multiple Sequence Alignment (MSA) viewer powered by a single vanilla
 
 ```python
 import marimo as mo
-from seqview import MSAWidget
+from alnview import MSAWidget
 
 viewer = mo.ui.anywidget(MSAWidget("aligned.fna", genetic_code=11))
 viewer
@@ -39,7 +39,7 @@ Pass a `rammappy` `MappingBatch` (or `MappingIterator` / `PairedMappingBatch`) s
 ```python
 import marimo as mo
 import rammappy
-from seqview import MSAWidget
+from alnview import MSAWidget
 
 index = rammappy.Index.build([(b"ref_cds", ref_bytes)], k=15, w=10)
 aligner = rammappy.Aligner(index, preset=rammappy.Preset.Asm20, cs_long=True, threads=4)
@@ -56,12 +56,12 @@ mo.ui.anywidget(MSAWidget(batch, queries=contigs, genetic_code=11))
 
 ```bash
 # Auto-opens interactive MSA in your default browser when run in a terminal TTY
-seqview aligned.faa
+alnview aligned.faa
 
 # Reconstruct NT + AA MSA directly from compressed minimap2 --cs=long PAF
-seqview hfp_hits.paf.zst
+alnview hfp_hits.paf.zst
 
 # Write self-contained HTML via stdout redirection or -o
-seqview aligned.faa > msa.html
-seqview aligned.faa -o msa.html
+alnview aligned.faa > msa.html
+alnview aligned.faa -o msa.html
 ```

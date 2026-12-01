@@ -1,5 +1,5 @@
 [project]
-name = "seqview"
+name = "alnview"
 authors = [{ name = "Tom Stanton", email = "tomdstanton@gmail.com" }]
 description = "Interactive MSA viewer for marimo (AnyWidget) and the terminal, supporting FASTA, DataFrames, minimap2 PAF, and rammappy."
 readme = { file = "README.md", content-type = "text/markdown" }
@@ -55,14 +55,14 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://tomdstanton.github.io/seqview/"
-Repository = "https://github.com/tomdstanton/seqview"
-Documentation = "https://tomdstanton.github.io/seqview/"
-"Bug Tracker" = "https://github.com/tomdstanton/seqview/issues"
-Changelog = "https://github.com/tomdstanton/seqview/blob/main/CHANGELOG.md"
+Homepage = "https://tomdstanton.github.io/alnview/"
+Repository = "https://github.com/tomdstanton/alnview"
+Documentation = "https://tomdstanton.github.io/alnview/"
+"Bug Tracker" = "https://github.com/tomdstanton/alnview/issues"
+Changelog = "https://github.com/tomdstanton/alnview/blob/main/CHANGELOG.md"
 
 [project.scripts]
-seqview = "seqview.cli:main"
+alnview = "alnview.cli:main"
 
 [build-system]
 build-backend = "hatchling.build"
@@ -72,15 +72,15 @@ requires = ["hatchling", "hatch-vcs"]
 source = "vcs"
 
 [tool.hatch.build.hooks.vcs]
-version-file = "src/seqview/_version.py"
+version-file = "src/alnview/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/seqview"]
+packages = ["src/alnview"]
 
 [tool.ruff]
 line-length = 120
 src = ["src"]
-exclude = ["src/seqview/_version.py"]
+exclude = ["src/alnview/_version.py"]
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -90,7 +90,7 @@ ignore = ["ANN401", "UP040", "UP047"]
 preview = true
 
 [tool.ruff.lint.isort]
-known-first-party = ["seqview"]
+known-first-party = ["alnview"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -109,7 +109,7 @@ python-version = "3.12"
 
 [tool.ty.src]
 include = ["src"]
-exclude = ["src/seqview/_version.py"]
+exclude = ["src/alnview/_version.py"]
 
 [tool.ty.rules]
 missing-type-argument = "error"

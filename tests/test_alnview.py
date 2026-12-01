@@ -1,4 +1,4 @@
-"""Unit and CLI integration tests for `seqview`."""
+"""Unit and CLI integration tests for `alnview`."""
 
 import gzip
 import importlib.util
@@ -10,7 +10,7 @@ from typing import Any, cast
 import polars as pl
 import pytest
 
-from seqview import (
+from alnview import (
     HtmlMSA,
     MSAWidget,
     load_alignment,
@@ -19,7 +19,7 @@ from seqview import (
     parse_rammappy_batch,
     render_msa,
 )
-from seqview.cli import main as cli_main
+from alnview.cli import main as cli_main
 
 SAMPLE_NT_FASTA = """\
 >ref_seq
@@ -209,7 +209,7 @@ def test_anywidget_and_html_export() -> None:
 
 
 def test_cli_modes(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verify `-o`, `--no-open`, and interactive TTY browser auto-open in the `seqview` CLI."""
+    """Verify `-o`, `--no-open`, and interactive TTY browser auto-open in the `alnview` CLI."""
     faa = tmp_path / "input.faa"
     faa.write_text(">ref\nMSEALKVLNN\n>var1\nMSEILKVLNN\n", encoding="utf-8")
 

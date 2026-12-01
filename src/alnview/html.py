@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal
 
-from seqview.parser import VALID_MOLECULES, VALID_PALETTES, AlignmentData, GeneticCode, load_alignment
+from alnview.parser import VALID_MOLECULES, VALID_PALETTES, AlignmentData, GeneticCode, load_alignment
 
 _ASSET_DIR = Path(__file__).parent
 
@@ -124,7 +124,7 @@ def render_msa(
         "selected_cols": [],
     }
     json_state = json.dumps(initial_state).replace("</", "<\\/")
-    doc_title = html.escape(data.title or "seqview MSA")
+    doc_title = html.escape(data.title or "alnview MSA")
 
     fragment = f"""<style>{css_text}</style>
 <div id="{mount_id}"></div>

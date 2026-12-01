@@ -1,17 +1,17 @@
 # CLI Usage
 
-The `seqview` command renders aligned FASTA (`.faa`, `.fna`, `.aln`, `.gz`, `.zst`) or `minimap2 --cs=long` PAF (`.paf`, `.paf.zst`) files into self-contained, zero-CDN HTML documents using the exact same interactive engine as `MSAWidget`.
+The `alnview` command renders aligned FASTA (`.faa`, `.fna`, `.aln`, `.gz`, `.zst`) or `minimap2 --cs=long` PAF (`.paf`, `.paf.zst`) files into self-contained, zero-CDN HTML documents using the exact same interactive engine as `MSAWidget`.
 
 ```bash
 # Auto-opens interactive MSA in your default browser when run in an interactive TTY
-seqview aligned.faa
+alnview aligned.faa
 
 # Reconstruct NT + AA MSA directly from compressed minimap2 --cs=long PAF
-seqview hfp_hits.paf.zst
+alnview hfp_hits.paf.zst
 
 # Write self-contained HTML via stdout redirection or -o
-seqview aligned.faa > msa.html
-seqview aligned.faa -o msa.html --palette clustal --genetic-code 11
+alnview aligned.faa > msa.html
+alnview aligned.faa -o msa.html --palette clustal --genetic-code 11
 ```
 
 ## Options

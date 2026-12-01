@@ -1,4 +1,4 @@
-r"""seqview: Interactive Multiple Sequence Alignment viewer for marimo and the terminal.
+r"""alnview: Interactive Multiple Sequence Alignment viewer for marimo and the terminal.
 
 Exposes the `MSAWidget` AnyWidget component, standalone HTML builder `render_msa`,
 and sequence/alignment loaders for FASTA, DataFrames, `minimap2 --cs=long` PAF,
@@ -11,8 +11,8 @@ Attributes:
 import importlib.metadata
 from typing import TYPE_CHECKING, Any
 
-from seqview.html import HtmlMSA, render_msa
-from seqview.parser import (
+from alnview.html import HtmlMSA, render_msa
+from alnview.parser import (
     AlignmentData,
     SeqRecord,
     load_alignment,
@@ -23,10 +23,10 @@ from seqview.parser import (
 )
 
 if TYPE_CHECKING:
-    from seqview.widget import MSAWidget
+    from alnview.widget import MSAWidget
 
 try:
-    __version__ = importlib.metadata.version("seqview")
+    __version__ = importlib.metadata.version("alnview")
 except importlib.metadata.PackageNotFoundError:
     __version__ = "unknown"
 
@@ -48,7 +48,7 @@ __all__ = [
 def __getattr__(name: str) -> Any:
     """Lazily import `MSAWidget` so CLI startup remains stdlib-only."""
     if name == "MSAWidget":
-        from seqview.widget import MSAWidget
+        from alnview.widget import MSAWidget
 
         return MSAWidget
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
