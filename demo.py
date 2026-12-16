@@ -6,7 +6,7 @@ app = marimo.App(width="medium")
 with app.setup:
     import marimo as mo
 
-    from alnview import MSAWidget
+    from alnview.widget import MSAWidget
 
 
 @app.cell(hide_code=True)

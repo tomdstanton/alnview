@@ -1,8 +1,9 @@
-"""Unit and CLI integration tests for `alnview`."""
+"""Unit tests for `alnview`."""
 
 import gzip
+import importlib
 import importlib.util
-import sys
+from compression import zstd
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -10,16 +11,9 @@ from typing import Any, cast
 import polars as pl
 import pytest
 
-from alnview import (
-    HtmlMSA,
-    MSAWidget,
-    load_alignment,
-    parse_fasta,
-    parse_paf_cs,
-    parse_rammappy_batch,
-    render_msa,
-)
-from alnview.cli import main as cli_main
+from alnview.html import HtmlMSA
+from alnview.parser import AlignmentData
+from alnview.widget import MSAWidget
 
 SAMPLE_NT_FASTA = """\
 >ref_seq
@@ -64,24 +58,22 @@ class _MockBatch:
 
 
 def test_fasta_nt_translation_table_11_vs_1() -> None:
-    """Verify NCBI Table 11 vs Table 1 initiation codon translation on FASTA inputs."""
-    pairs = parse_fasta(SAMPLE_NT_FASTA)
+    pairs = AlignmentData.parse_fasta(SAMPLE_NT_FASTA)
     assert len(pairs) == 3
 
-    aln11 = load_alignment(SAMPLE_NT_FASTA, genetic_code=11)
+    aln11 = AlignmentData.load(SAMPLE_NT_FASTA, genetic_code=11)
     assert aln11.has_nt and aln11.has_aa
     assert aln11.ref_aa == "MAK**"
     assert aln11.rows[1].aa == "MAK**"
     assert aln11.rows[2].aa == "MAE**"
 
     gtg_fasta = ">s1\nGTGGCTAAATAA\n>s2\nGTGGCTGAATAA\n"
-    assert load_alignment(gtg_fasta, genetic_code=11).ref_aa == "MAK*"
-    assert load_alignment(gtg_fasta, genetic_code=1).ref_aa == "VAK*"
+    assert AlignmentData.load(gtg_fasta, genetic_code=11).ref_aa == "MAK*"
+    assert AlignmentData.load(gtg_fasta, genetic_code=1).ref_aa == "VAK*"
 
 
 def test_paf_cs_long_deduplication_and_zstd(tmp_path: Path) -> None:
-    """Verify minimap2 `--cs=long` deduplication, indel MSA expansion, and `.zst`/`.gz` loading."""
-    data = parse_paf_cs(SAMPLE_PAF, genetic_code=11)
+    data = AlignmentData.from_paf_cs(SAMPLE_PAF, genetic_code=11)
     assert data.ref_id == "target_gene"
     assert len(data.rows) == 4
     assert data.rows[0].meta == "2"
@@ -94,24 +86,20 @@ def test_paf_cs_long_deduplication_and_zstd(tmp_path: Path) -> None:
     fs_rows = [r for r in data.rows if "fs" in r.badges]
     assert len(fs_rows) == 1
 
-    if sys.version_info >= (3, 14):
-        from compression import zstd
-
-        zst_path = tmp_path / "hits.paf.zst"
-        zst_path.write_bytes(zstd.compress(SAMPLE_PAF.encode("utf-8")))
-        loaded_zst = load_alignment(zst_path)
-        assert len(loaded_zst.rows) == 4
-        assert loaded_zst.ref_aa == "MAKR*"
+    zst_path = tmp_path / "hits.paf.zst"
+    zst_path.write_bytes(zstd.compress(SAMPLE_PAF.encode("utf-8")))
+    loaded_zst = AlignmentData.load(zst_path)
+    assert len(loaded_zst.rows) == 4
+    assert loaded_zst.ref_aa == "MAKR*"
 
     gz_path = tmp_path / "seqs.faa.gz"
     gz_path.write_bytes(gzip.compress(b">a\nMKWVTFISLL\n>b\nMKWVTFLSLL\n"))
-    loaded_gz = load_alignment(gz_path)
+    loaded_gz = AlignmentData.load(gz_path)
     assert loaded_gz.has_aa and not loaded_gz.has_nt
     assert loaded_gz.rows[1].aa == "MKWVTFLSLL"
 
 
 def test_duck_typed_mapping_batch_offline() -> None:
-    """Verify zero-dependency duck-typed `MappingBatch` reconstruction in both row modes."""
     batch = _MockBatch(
         [
             _MockMapping(0, b"geneA", 15, 0, 15, 14, 15, 1, True, b"=GTGGCT*ag=AACGATAA"),
@@ -123,12 +111,15 @@ def test_duck_typed_mapping_batch_offline() -> None:
     )
     dedup = MSAWidget(batch, genetic_code=11).alignment
     assert dedup.ref_id == "geneA"
-    assert len(dedup.rows) == 3  # secondary skipped; q0+q1 collapsed
+    assert len(dedup.rows) == 3
     assert dedup.rows[0].meta == "2"
     assert dedup.rows[0].variants == "K3E"
     assert any("fs" in r.badges for r in dedup.rows)
 
-    per_query = parse_rammappy_batch(batch, queries=[b"iso1", b"iso2_rev", b"iso3_ins", b"iso4_fs", b"sec"])
+    per_query = AlignmentData.from_mapping_batch(
+        batch,
+        queries=[b"iso1", b"iso2_rev", b"iso3_ins", b"iso4_fs", b"sec"],
+    )
     assert [r.id for r in per_query.rows] == ["iso1", "iso2_rev", "iso3_ins", "iso4_fs"]
     assert "(-)" in per_query.rows[1].meta
 
@@ -138,10 +129,9 @@ def test_duck_typed_mapping_batch_offline() -> None:
 
 
 def test_live_rammappy_integration_if_installed() -> None:
-    """Verify end-to-end `rammappy` `MappingBatch` alignment when `rammappy` is installed."""
     if importlib.util.find_spec("rammappy") is None:
         pytest.skip("rammappy not installed in environment")
-    import rammappy  # type: ignore[import-not-found]
+    rammappy = importlib.import_module("rammappy")
 
     if not hasattr(rammappy, "Preset"):
         pytest.skip("rammappy < 0.2 installed")
@@ -161,7 +151,7 @@ def test_live_rammappy_integration_if_installed() -> None:
     aligner = rammappy.Aligner(index, preset=rammappy.Preset.Asm20, cs_long=True)
 
     snp_cds = bytearray(ref_cds)
-    snp_cds[37] = ord("C")  # I13T
+    snp_cds[37] = ord("C")
     contigs = [
         rammappy.Record(b"s1_fwd", flank + bytes(snp_cds) + flank),
         rammappy.Record(b"s2_rev", (flank + bytes(snp_cds) + flank).translate(comp)[::-1]),
@@ -174,7 +164,6 @@ def test_live_rammappy_integration_if_installed() -> None:
 
 
 def test_polars_dataframe_duck_typing() -> None:
-    """Verify duck-typed Polars DataFrame loading with metadata and frameshift badges."""
     df = pl.DataFrame(
         {
             "allele_id": ["allele_001", "allele_002"],
@@ -184,14 +173,13 @@ def test_polars_dataframe_duck_typing() -> None:
             "has_frameshift": [False, True],
         }
     )
-    aln = load_alignment(df, ref=("AJ218_ref", "MSEALK*"))
+    aln = AlignmentData.load(df, ref=("AJ218_ref", "MSEALK*"))
     assert aln.ref_id == "AJ218_ref"
     assert aln.rows[0].meta == "6,938"
     assert aln.rows[1].badges == ["fs"]
 
 
 def test_anywidget_and_html_export() -> None:
-    """Verify `MSAWidget` traitlets, validation, and safe `<script>` escaping in `render_msa`."""
     widget = MSAWidget({"wt</script>": "MSEALK", "mut": "MSEVLK"}, diff_only=True, palette="clustal")
     assert widget.molecule == "aa"
     assert widget.palette == "clustal"
@@ -200,35 +188,9 @@ def test_anywidget_and_html_export() -> None:
     with pytest.raises(ValueError, match="Unsupported palette"):
         MSAWidget({"a": "MSEALK"}, palette=cast(Any, "rainbow"))
 
-    html_out = render_msa({"wt</script>": "MSEALK", "mut": "MSEVLK"}, title="Test MSA")
+    html_out = HtmlMSA.render({"wt</script>": "MSEALK", "mut": "MSEVLK"}, title="Test MSA")
     assert isinstance(html_out, HtmlMSA)
     assert html_out._repr_html_().startswith("<!DOCTYPE html>")
     assert "</script><script>" not in html_out
     assert "<\\/script>" in html_out
     assert "mountStandalone" in html_out
-
-
-def test_cli_modes(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verify `-o`, `--no-open`, and interactive TTY browser auto-open in the `alnview` CLI."""
-    faa = tmp_path / "input.faa"
-    faa.write_text(">ref\nMSEALKVLNN\n>var1\nMSEILKVLNN\n", encoding="utf-8")
-
-    out_html = tmp_path / "out.html"
-    cli_main([str(faa), "-o", str(out_html), "--palette", "hydrophobicity"])
-    assert out_html.is_file()
-    content = out_html.read_text(encoding="utf-8")
-    assert "MSEILKVLNN" in content
-
-    cli_main([str(faa), "--no-open"])
-    captured = capsys.readouterr()
-    assert captured.out.startswith("<!DOCTYPE html>")
-    assert captured.err == ""
-
-    opened_urls: list[str] = []
-    monkeypatch.setattr("webbrowser.open", lambda url: opened_urls.append(url) or True)
-    monkeypatch.setattr("sys.stdout.isatty", lambda: True)
-    cli_main([str(faa)])
-    tty_cap = capsys.readouterr()
-    assert len(opened_urls) == 1
-    assert opened_urls[0].startswith("file://")
-    assert "Opened interactive MSA" in tty_cap.err

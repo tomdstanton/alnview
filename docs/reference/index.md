@@ -1,3 +1,0 @@
-# alnview
-
-::: alnview

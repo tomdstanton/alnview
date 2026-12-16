@@ -1,0 +1,17 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v0.1.0-1-gfdf6860
+_src_path: /Users/tsta0015/Programming/python-template
+author_email: tomdstanton@gmail.com
+author_name: Tom Stanton
+author_orcid: https://orcid.org/0000-0002-8898-4432
+cli_mode: none
+description: Interactive MSA AnyWidget and standalone HTML viewer for FASTA, DataFrames,
+    minimap2 PAF, and cs alignments.
+github_owner: tomdstanton
+license: GPL-3.0-only
+local_sibling_sources: false
+module_name: alnview
+package_name: alnview
+project_name: alnview
+repo_name: alnview
+use_baclib: false

@@ -1,23 +1,24 @@
-"""AnyWidget MSA component for marimo and Jupyter notebooks."""
+r"""AnyWidget MSA component for marimo and Jupyter notebooks."""
 
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, final
 
 import anywidget
 import traitlets
 
-from alnview.parser import VALID_MOLECULES, VALID_PALETTES, AlignmentData, GeneticCode, load_alignment
+from alnview.parser import AlignmentData, GeneticCode, MoleculeMode, PaletteName
 
 
+@final
 class MSAWidget(anywidget.AnyWidget):
-    """Interactive Multiple Sequence Alignment AnyWidget.
+    r"""Interactive Multiple Sequence Alignment AnyWidget.
 
     Wrap with `mo.ui.anywidget(MSAWidget(...))` in marimo to read reactive
     `widget.value["selected_ids"]` and `widget.value["selected_cols"]` selections.
 
     Attributes:
-        alignment (AlignmentData): Normalized alignment backing this widget instance.
+        alignment: Normalized `AlignmentData` backing this widget instance.
     """
 
     _esm = Path(__file__).with_name("viewer.js")
@@ -38,9 +39,9 @@ class MSAWidget(anywidget.AnyWidget):
         sequences: AlignmentData | Path | str | Mapping[str, str] | Sequence[tuple[str, str]] | Any,
         *,
         ref: Any = None,
-        molecule: Literal["auto", "aa", "nt"] = "auto",
+        molecule: MoleculeMode = "auto",
         diff_only: bool = True,
-        palette: Literal["zappo", "clustal", "hydrophobicity", "mismatch", "none"] = "zappo",
+        palette: PaletteName = "zappo",
         genetic_code: GeneticCode = 11,
         translate_nt: bool = True,
         queries: Sequence[Any] | None = None,
@@ -56,12 +57,12 @@ class MSAWidget(anywidget.AnyWidget):
         badges_col: str | None = None,
         title: str = "",
     ) -> None:
-        """Initialize an interactive `MSAWidget` from aligned sequences or `cs` alignments.
+        r"""Initialize an interactive `MSAWidget` from aligned sequences or `cs` alignments.
 
         Args:
             sequences: Input alignment (`AlignmentData`, FASTA path/string, PAF path/string,
-                `rammappy` `MappingBatch`/`MappingIterator`, dict, `(id, seq)` pairs, or DataFrame).
-            ref: Optional reference sequence (`str`, `bytes`, `(name, seq)`, `Path`, or `Record`).
+                `MappingBatch`/`MappingIterator`, dict, `(id, seq)` pairs, or DataFrame).
+            ref: Optional reference sequence (`str`, `bytes`, `(name, seq)`, `Path`, or record).
             molecule: Initial track to display (`"auto"`, `"aa"`, or `"nt"`).
             diff_only: Start in match-dot (`·`) difference mode relative to the reference.
             palette: Initial color scheme (`"zappo"`, `"clustal"`, `"hydrophobicity"`, `"mismatch"`, `"none"`).
@@ -83,14 +84,14 @@ class MSAWidget(anywidget.AnyWidget):
         Raises:
             ValueError: If `palette`, `molecule`, or `max_height` is invalid.
         """
-        if palette not in VALID_PALETTES:
-            raise ValueError(f"Unsupported palette {palette!r}; choose from {sorted(VALID_PALETTES)}.")
-        if molecule not in VALID_MOLECULES:
-            raise ValueError(f"Unsupported molecule {molecule!r}; choose from {sorted(VALID_MOLECULES)}.")
+        if palette not in AlignmentData.VALID_PALETTES:
+            raise ValueError(f"Unsupported palette {palette!r}; choose from {sorted(AlignmentData.VALID_PALETTES)}.")
+        if molecule not in AlignmentData.VALID_MOLECULES:
+            raise ValueError(f"Unsupported molecule {molecule!r}; choose from {sorted(AlignmentData.VALID_MOLECULES)}.")
         if max_height <= 0:
             raise ValueError(f"max_height must be positive, got {max_height}.")
 
-        data = load_alignment(
+        data = AlignmentData.load(
             sequences,
             ref=ref,
             molecule=molecule,
@@ -108,11 +109,7 @@ class MSAWidget(anywidget.AnyWidget):
             badges_col=badges_col,
             title=title,
         )
-        resolved_mol = data.default_molecule if molecule == "auto" else molecule
-        if resolved_mol == "aa" and not data.has_aa:
-            resolved_mol = "nt"
-        elif resolved_mol == "nt" and not data.has_nt:
-            resolved_mol = "aa"
+        resolved_mol = data.resolve_molecule(molecule)
 
         super().__init__(
             payload=data.to_payload(),
@@ -125,4 +122,4 @@ class MSAWidget(anywidget.AnyWidget):
             selected_ids=[],
             selected_cols=[],
         )
-        self.alignment = data
+        self.alignment: AlignmentData = data

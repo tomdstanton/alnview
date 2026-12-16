@@ -1,24 +1,35 @@
 # Contributing to `alnview`
 
-Contributions, bug reports, and feature suggestions are welcome at <https://github.com/tomdstanton/alnview/issues>.
+Contributions to **`alnview`** are welcome!
 
 ## Local Development Setup
+
+`alnview` requires Python `3.14+`, [`uv`](https://docs.astral.sh/uv/), [`just`](https://github.com/casey/just), and [`ast-grep`](https://ast-grep.github.io/).
 
 ```bash
 git clone https://github.com/tomdstanton/alnview.git
 cd alnview
-uv sync --dev
-uv run prek install
+uv sync
 ```
 
-## Verification Checks
+## Quality Checks & Testing
 
-Before opening a pull request, ensure formatting, linting, type-checking, docs, and tests pass:
+Before opening a pull request, run the full verification suite via `just`:
 
 ```bash
-uv run ruff format --check src/
-uv run ruff check src/
-uv run ty check src/
-uv run zensical build --strict
-uv run pytest
+just lint
+just arch
+just docs-check
+just test
 ```
+
+Or run everything in one command:
+
+```bash
+just ci
+```
+
+## Architectural Guidelines
+
+- Keep every module in `src/alnview/` `100%` class-encapsulated (zero floating functions, zero module-level globals, zero function-local imports, zero `if TYPE_CHECKING:` blocks).
+- Keep all `__init__.py` files empty (`0` bytes) and enforce file-size caps via `just arch` (`src/alnview/**/*.py <= 1,100` LOC, `tests/**/*.py <= 350` LOC, and `ast-grep scan` via `sgconfig.yml`).

@@ -1,26 +1,24 @@
 [project]
 name = "alnview"
-authors = [{ name = "Tom Stanton", email = "tomdstanton@gmail.com" }]
-description = "Interactive MSA viewer for marimo (AnyWidget) and the terminal, supporting FASTA, DataFrames, minimap2 PAF, and rammappy."
-readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.12"
 dynamic = ["version"]
-keywords = ["bioinformatics", "genomics", "alignment", "msa", "anywidget", "marimo"]
-license = { file = "LICENSE" }
+description = "Interactive MSA AnyWidget and standalone HTML viewer for FASTA, DataFrames, minimap2 PAF, and cs alignments."
+readme = { file = "README.md", content-type = "text/markdown" }
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Tom Stanton", email = "tomdstanton@gmail.com" },
+]
+requires-python = ">=3.14"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-    "Topic :: Scientific/Engineering :: Bio-Informatics",
-    "Topic :: Scientific/Engineering :: Visualization",
+    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
 ]
 dependencies = [
@@ -29,24 +27,29 @@ dependencies = [
 
 [dependency-groups]
 docs = [
-    "zensical",
+    "alnview",
+    "zensical>=0.1.5",
     "mkdocstrings[python]",
 ]
 test = [
+    "alnview",
     "polars>=1.0.0",
     "pytest>=8.0.0",
-    "pytest-testmon",
+    "pytest-testmon>=2.1.0",
     "pytest-xdist",
-    "pytest-cov",
+    "pytest-cov>=7.1.0",
 ]
 typing = [
-    "ty>=0.0.113",
+    "alnview",
+    "polars>=1.0.0",
+    "ty",
 ]
 lint = [
-    "ruff>=0.9.0",
+    "ruff",
     "prek",
 ]
 dev = [
+    "alnview",
     "marimo>=0.20.0",
     { include-group = "docs" },
     { include-group = "test" },
@@ -61,15 +64,13 @@ Documentation = "https://tomdstanton.github.io/alnview/"
 "Bug Tracker" = "https://github.com/tomdstanton/alnview/issues"
 Changelog = "https://github.com/tomdstanton/alnview/blob/main/CHANGELOG.md"
 
-[project.scripts]
-alnview = "alnview.cli:main"
-
 [build-system]
 build-backend = "hatchling.build"
 requires = ["hatchling", "hatch-vcs"]
 
 [tool.hatch.version]
 source = "vcs"
+fallback-version = "0.1.0"
 
 [tool.hatch.build.hooks.vcs]
 version-file = "src/alnview/_version.py"
@@ -77,39 +78,56 @@ version-file = "src/alnview/_version.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/alnview"]
 
+[tool.uv]
+default-groups = ["dev"]
+
 [tool.ruff]
 line-length = 120
-src = ["src"]
-exclude = ["src/alnview/_version.py"]
-target-version = "py312"
+force-exclude = true
+exclude = [
+    ".agents",
+    ".git",
+    ".venv",
+    "__pycache__",
+    "src/alnview/_version.py",
+]
+target-version = "py314"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "D"]
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "D",
+]
 extend-select = ["ANN", "PYI"]
-ignore = ["ANN401", "UP040", "UP047"]
+ignore = [
+    "ANN401",
+    "D104",
+    "D105",
+    "D107",
+    "E501",
+]
 preview = true
-
-[tool.ruff.lint.isort]
-known-first-party = ["alnview"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-"demo.py" = ["B018", "D", "ANN"]
-"examples/**" = ["B018", "D", "ANN"]
-"tests/**" = ["D", "ANN"]
+"demo.py" = ["ANN", "B018", "D"]
+"examples/*.py" = ["ANN", "B018", "D"]
+"scripts/*.py" = ["ANN", "B018", "D"]
+"tests/*" = ["ANN", "D"]
 
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
 
 [tool.ty.environment]
-python-version = "3.12"
-
-[tool.ty.src]
-include = ["src"]
-exclude = ["src/alnview/_version.py"]
+python-version = "3.14"
 
 [tool.ty.rules]
 missing-type-argument = "error"
@@ -117,7 +135,9 @@ possibly-unresolved-reference = "warn"
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-pythonpath = ["."]
 testpaths = ["tests"]
-norecursedirs = [".venv", "dist", "build", ".github", ".git", ".ruff_cache", "site"]
-addopts = "-q --tb=short --show-capture=no"
+norecursedirs = [".venv", "dist", "build", ".agy", ".git", ".ruff_cache"]
+addopts = "-q --tb=short --show-capture=no -n auto --dist loadfile"
+
+[tool.coverage.run]
+omit = ["src/alnview/_version.py", "*/_version.py"]

@@ -1,8 +1,13 @@
 # Changelog
 
+All notable changes to `alnview` will be documented in this file.
+
+## [Unreleased]
+
+- Migrated to the Python `3.14+` `python-template` stack (`hatch-vcs`, `ruff`, `ty`, `prek`, `ast-grep` architecture enforcement, `zensical` + `api-autonav` + `llmstxt` docs, `justfile`, and GitHub Actions CI/Docs/Release workflows).
+- Refactored `src/alnview/` to 100% class-encapsulated modules (`AlignmentData`, `SeqRecord`, `HtmlMSA`, `MSAWidget`) with a `0`-byte `__init__.py` and removed the CLI.
+- Standardized licensing to `GPL-3.0-only`.
+
 ## 0.1.0
 
-- Initial release of `alnview`:
-  - Unified vanilla JS + dark/light CSS MSA engine powering both `MSAWidget` (`AnyWidget`) in marimo/Jupyter and standalone `.html` files via the `alnview` CLI.
-  - Built-in loaders for aligned FASTA (`.faa`, `.fna`, `.aln`, `.gz`, `.zst`), `minimap2 --cs=long` PAF (`.paf`, `.paf.zst`), `rammappy` `MappingBatch` / `MappingIterator`, Python dicts/tuples, and Polars/Pandas DataFrames.
-  - In-frame NCBI Table `11` and Table `1` translation, interactive **AA / NT** & **Diff (`·`) / Full** toggles, dynamic reference pinning & consensus switching, conservation sparkbar, search/motif filtering, **Copy FASTA**, and synced `selected_ids` / `selected_cols` selection in marimo.
+- Initial release of `alnview` with `MSAWidget`, standalone HTML export, FASTA/PAF/`MappingBatch`/DataFrame loaders, and NCBI Table 11 / Table 1 codon translation.

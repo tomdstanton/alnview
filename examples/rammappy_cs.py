@@ -7,7 +7,7 @@ with app.setup:
     import marimo as mo
     import rammappy
 
-    from alnview import MSAWidget
+    from alnview.widget import MSAWidget
 
 
 @app.cell(hide_code=True)
@@ -49,12 +49,12 @@ def _():
 
     # Simulate assembly contigs (forward & reverse-complement, clonal repeats, SNPs, +3 bp insertion, frameshift)
     allele_1 = bytearray(ref_cds)
-    allele_1[37] = ord("C")   # I13T missense (ATA -> ACA)
+    allele_1[37] = ord("C")  # I13T missense (ATA -> ACA)
     allele_1[134] = ord("G")  # H45Q missense (CAT -> CAG)
     allele_1[187] = ord("A")  # R63Q missense (CGG -> CAG)
 
     allele_ins = ref_cds[:240] + b"AAA" + ref_cds[240:]  # +1 Lys insertion in basic linker
-    allele_fs = ref_cds[:91] + ref_cds[92:]              # 1-bp deletion frameshift at codon 31
+    allele_fs = ref_cds[:91] + ref_cds[92:]  # 1-bp deletion frameshift at codon 31
 
     contigs = [
         make_contig(b"ST258_iso1#ctg1", bytes(allele_1)),
